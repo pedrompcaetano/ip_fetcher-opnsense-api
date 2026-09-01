@@ -7,8 +7,9 @@ Image=localhost/opnsense-api:debian13
 ContainerName=opnsense-api
 PublishPort=8000:8000
 Memory=16m
+EnvironmentFile=/home/containers/.local/share/containers/storage/volumes/ip-fetcher_env/_data/.env
 
-Network=traefik-net
+etwork=systemd-public
 
 SecurityLabelDisable=false
 NoNewPrivileges=true
@@ -26,7 +27,6 @@ Label=traefik.http.routers.ip-fetcher.entrypoints=websecure
 [Service]
 Restart=always
 TimeoutStartSec=90
-EnvironmentFile=/home/containers/.local/share/containers/storage/volumes/ip-fetcher_env/_data/.env
 
 [Install]
 WantedBy=multi-user.target default.target
