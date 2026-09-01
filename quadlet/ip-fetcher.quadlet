@@ -3,13 +3,14 @@ Description=OPNsense IP Fetcher API Container
 After=network-online.target
 
 [Container]
-Image=localhost/opnsense-api:debian13
+Image=ghcr.io/pedrompcaetano/ip-fetcher:latest
 ContainerName=opnsense-api
 PublishPort=8000:8000
 Memory=16m
+ReadOnly=true
 EnvironmentFile=/home/containers/.local/share/containers/storage/volumes/ip-fetcher_env/_data/.env
 
-etwork=systemd-public
+Network=systemd-public
 
 SecurityLabelDisable=false
 NoNewPrivileges=true
@@ -30,3 +31,4 @@ TimeoutStartSec=90
 
 [Install]
 WantedBy=multi-user.target default.target
+
