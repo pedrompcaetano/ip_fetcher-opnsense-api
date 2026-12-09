@@ -1,5 +1,5 @@
 # Stage 1: Build binary dynamically
-FROM alpine:3.24 AS builder
+FROM alpine:3.25 AS builder
 
 RUN apk add --no-cache \
     build-base \
@@ -17,7 +17,7 @@ RUN gcc main.c -o opnsense_api \
     -pthread
 
 # Stage 2: Minimal Runtime (~10 MB total, zero vulnerability noise)
-FROM alpine:3.24
+FROM alpine:3.25
 
 # Install only the runtime dynamic shared libraries
 RUN apk add --no-cache \
