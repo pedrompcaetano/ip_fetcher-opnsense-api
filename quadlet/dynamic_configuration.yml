@@ -44,6 +44,7 @@ http:
                  cacheSize: "15"
                  countries:
                      - PT
+                 # Placeholder: replace with the IP address allowed regardless of country.
                  allowedIPAddresses: "192.0.2.1"
                  forceMonthlyUpdate: "true"
                  logAllowedRequests: "false"

@@ -1,0 +1,35 @@
+[Unit]
+Description=Traefik container
+After=network-online.target podman.socket http.socket https.socket
+Requires=podman.socket http.socket https.socket
+
+[Container]
+Image=docker.io/library/traefik:v3.8.3
+Exec=--entrypoints.web.address=:80 --entrypoints.websecure.address=:443 --entrypoints.web.http.redirections.entrypoint.to=websecure --entrypoints.web.http.redirections.entrypoint.scheme=https --certificatesresolvers.letsencrypt.acme.storage=/var/lib/traefik/acme.json --providers.file.filename=/etc/traefik/dynamic_configuration.yml --providers.file.watch=true --providers.docker --providers.docker.exposedbydefault=false --experimental.plugins.geoblock.modulename=github.com/PascalMinder/geoblock --experimental.plugins.geoblock.version=v0.3.8 --api=false --certificatesresolvers.letsencrypt.acme.email=admin@example.com --certificatesresolvers.letsencrypt.acme.tlschallenge=true --certificatesresolvers.letsencrypt.acme.certificatesduration=160 --accesslog.bufferingsize=0 --accesslog.filters.statuscodes=400-599 --ping
+AutoUpdate=registry
+Network=internal.network
+Network=public.network
+Notify=true
+Volume=./dynamic_configuration.yml:/etc/traefik/dynamic_configuration.yml:ro,Z
+Volume=traefik-config.volume:/var/lib/traefik:Z
+Volume=%t/podman/podman.sock:/var/run/docker.sock:ro
+# SecurityLabelDisable is required to access the mounted Podman API socket under SELinux.
+SecurityLabelDisable=true
+NoNewPrivileges=true
+HealthCmd=traefik healthcheck --ping
+HealthInterval=30s
+HealthRetries=3
+HealthStartPeriod=15s
+HealthTimeout=3s
+HealthOnFailure=kill
+Label=traefik.http.routers.traefik.tls=true
+Label=traefik.http.routers.traefik.tls.certresolver=letsencrypt
+Label=traefik.http.routers.traefik.entrypoints=websecure
+
+[Service]
+Restart=always
+MemoryMax=512M
+Sockets=http.socket https.socket
+
+[Install]
+WantedBy=default.target

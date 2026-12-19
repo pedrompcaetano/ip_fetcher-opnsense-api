@@ -15,7 +15,7 @@ Single-file C service (`main.c`) exposing OPNsense interface IPs as JSON. Built 
 - `API_TOKEN` is required at startup; it must be non-empty and shorter than 256 bytes, otherwise the process exits.
 - Hosts are discovered at startup by scanning `OPNSENSE<N>_*` for `N = 1..64`. A host is loaded only when all of `OPNSENSE<N>_IP`, `OPNSENSE<N>_KEY`, `OPNSENSE<N>_SECRET` are set; `OPNSENSE<N>_INT` is optional and defaults to `vmx0`. Output keys are `fw<N>_public_ip`.
 - Port `8000` is hardcoded (`PORT`).
-- `.env` is gitignored; deployment expects it via `EnvironmentFile` in `quadlet/ip-fetcher.quadlet`. Never commit tokens/secrets.
+- `.env` is gitignored; deployment expects it via `EnvironmentFile=./.env` next to `quadlet/ip-fetcher.container` (see `quadlet/ip-fetcher.env.example`). Never commit tokens/secrets.
 
 ## API Behavior (`main.c`)
 
@@ -26,5 +26,5 @@ Single-file C service (`main.c`) exposing OPNsense interface IPs as JSON. Built 
 
 ## Deployment / CI Notes
 
-- Quadlet files in `quadlet/` are WIP production deployment for Podman + Traefik (`ip-fetcher.quadlet` pulls `ghcr.io/pedrompcaetano/ip-fetcher:latest`, while CI builds locally as `opnsense-api` and push workflow publishes `ip-fetcher`). Treat `quadlet/` as deployment config, not app source.
+- Quadlet files in `quadlet/` are WIP production deployment for Podman + Traefik (`ip-fetcher.container` pulls `ghcr.io/pedrompcaetano/ip-fetcher:latest`, while CI builds locally as `opnsense-api` and push workflow publishes `ip-fetcher`). Treat `quadlet/` as deployment config, not app source; install instructions and placeholders are documented in `README.md`.
 - Registry push happens on `main` via `.github/workflows/build-and-push.yml`; Dependabot (`.github/dependabot.yml`) is configured for weekly GitHub Actions updates and repo-root Docker base images (`alpine:3.25`, though the build file is named `Containerfile`). `.github/workflows/dependabot.yml` is a stray duplicate Dependabot config under `workflows/`, not an active Actions workflow.

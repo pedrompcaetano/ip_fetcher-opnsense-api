@@ -68,5 +68,31 @@ podman run --rm opnsense-api:latest --help
 - Requests are handled serially on a single event loop. Each configured OPNsense host is queried sequentially with a 5 second timeout per host, so one slow or unreachable host delays every request.
 - Values in the JSON response are the extracted interface IPs, or error markers such as `Unreachable`, `Not Found`, or `HTTP <code>` for non-2xx upstream responses.
 
-This is meant to be run behind a reverse proxy.
-You may find some wip related in the [/quadlet](/quadlet) directory.
+This is meant to be run behind a reverse proxy, using the WIP deployment files in [/quadlet](/quadlet).
+
+## Reverse Proxy / Quadlet Deployment (WIP)
+
+Replace the placeholders before deploying: `your-domain.com` in `quadlet/ip-fetcher.container`, `admin@example.com` in `quadlet/traefik.container`, and `192.0.2.1` in `quadlet/dynamic_configuration.yml`. Copy `quadlet/ip-fetcher.env.example` to `.env` and set real `API_TOKEN` and `OPNSENSE<N>_*` values (`.env` is gitignored).
+
+The units target rootless Podman Quadlet with a user-level `podman.socket`:
+
+```bash
+cd quadlet
+cp ip-fetcher.env.example .env
+chmod 600 .env
+# edit .env and the placeholders above
+
+mkdir -p ~/.config/containers/systemd ~/.config/systemd/user
+cp *.container *.network *.volume dynamic_configuration.yml .env ~/.config/containers/systemd/
+cp *.socket ~/.config/systemd/user/
+
+loginctl enable-linger "$USER"   # keep user units running without a login session
+systemctl --user daemon-reload
+systemctl --user enable --now podman.socket
+systemctl --user enable --now http.socket https.socket
+systemctl --user start ip-fetcher.service traefik.service
+```
+
+For rootful deployment, install the same files under `/etc/containers/systemd/` (including `.env` and `dynamic_configuration.yml`) and the `.socket` files under `/etc/systemd/system/`, then run the same commands without `--user`.
+
+The API container is only reachable through the shared `public.network`; it does not publish port 8000 on the host. Ports 80/443 are opened by `http.socket`/`https.socket` via Traefik socket activation. If inherited sockets are not supported by your Traefik/Podman setup, replace that wiring with `PublishPort=80:80`, `PublishPort=443:443`, and `PublishPort=443:443/udp` on `traefik.container` and remove the `.socket` files.

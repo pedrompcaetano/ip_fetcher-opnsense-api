@@ -1,12 +1,11 @@
-[Unit]  
-Description=Http socket listener  
-  
-[Socket]  
-  
-ListenStream=80  
-FileDescriptorName=web  
-Service=traefik.service  
-  
-[Install]  
-WantedBy=sockets.target  
+[Unit]
+Description=Http socket listener
+
+[Socket]
+ListenStream=80
+FileDescriptorName=web
+Service=traefik.service
+
+[Install]
+WantedBy=sockets.target
 RequiredBy=traefik.service
