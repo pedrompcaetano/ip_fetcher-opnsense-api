@@ -25,8 +25,8 @@ The **OPNsense API** service acts as a lightweight bridge for programmatic inter
 
 The container workflow uses a multi-stage approach to separate compilation dependencies from runtime execution:
 
-* **Builder Stage (`alpine:3.24`):** Compiles the C binary against headers (`curl-dev`, `cjson-dev`, `libmicrohttpd-dev`) and links required system shared objects.
-* **Runtime Stage (`alpine:3.24`):** Installs only essential dynamic runtime libraries (`libcurl`, `cjson`, `libmicrohttpd`, `ca-certificates`) and executes the application binary directly.
+* **Builder Stage (`alpine:3.25`):** Compiles the C binary against headers (`curl-dev`, `cjson-dev`, `libmicrohttpd-dev`) and links required system shared objects.
+* **Runtime Stage (`alpine:3.25`):** Installs only essential dynamic runtime libraries (`libcurl`, `cjson`, `libmicrohttpd`, `ca-certificates`) and executes the application binary directly.
 
 ---
 
