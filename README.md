@@ -61,5 +61,12 @@ podman build -t opnsense-api:latest .
 podman run --rm opnsense-api:latest --help
 ```
 
+### API & Runtime Notes
+
+- The service listens on port `8000` and exposes only `GET /api/ips`.
+- `API_TOKEN` is required at startup (non-empty, up to 255 bytes). Authenticate requests with `?apikey=<API_TOKEN>` or `Authorization: Bearer <API_TOKEN>`.
+- Requests are handled serially on a single event loop. Each configured OPNsense host is queried sequentially with a 5 second timeout per host, so one slow or unreachable host delays every request.
+- Values in the JSON response are the extracted interface IPs, or error markers such as `Unreachable`, `Not Found`, or `HTTP <code>` for non-2xx upstream responses.
+
 This is meant to be run behind a reverse proxy.
 You may find some wip related in the [/quadlet](/quadlet) directory.
